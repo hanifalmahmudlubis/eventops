@@ -51,11 +51,11 @@ db.transaction(() => {
   });
   const gates = [['A', 'Utama'], ['B', 'Stasiun'], ['C', 'Parkir timur'], ['D', 'Barat']].map(([code, name]) =>
     insert(db, 'gates', { event_id: eventId, code, name, rate_per_staff: 6 })) as [number, number, number, number];
-  const types = [['Reguler', 0, 1500], ['Festival', 150_000, 500], ['VIP', 450_000, 80]].map(([name, price, quota]) =>
+  const types = [['Reguler', 0, 1500], ['Festival', 150_000, 600], ['VIP', 450_000, 80]].map(([name, price, quota]) =>
     insert(db, 'ticket_types', { event_id: eventId, name, price, quota })) as [number, number, number];
 
   const tickets: { id: number; gate: number }[] = [];
-  for (let i = 0; i < 1480; i++) {
+  for (let i = 0; i < 1900; i++) {
     const r = random();
     const type = r < 0.7 ? types[0] : r < 0.96 ? types[1] : types[2];
     const name = person();
