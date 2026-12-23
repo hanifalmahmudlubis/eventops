@@ -22,7 +22,7 @@ Hasilnya tidak pernah negatif dan tidak melebihi sisa peserta.
 |---|---|
 | Macet | Antrean ada ≥ 3 menit tanpa scan diterima, atau ada antrean tanpa petugas, atau tunggu ≥ 20 menit |
 | Padat | Tunggu ≥ 10 menit |
-| Ramai | Tunggu ≥ 5 menit, atau laju ≥ 85% kapasitas |
+| Ramai | Tunggu ≥ 5 menit, atau laju ≥ 85% kapasitas saat antrean belum dilaporkan |
 | Lancar | Selain itu |
 | Tutup | Gate ditutup |
 
@@ -44,7 +44,7 @@ Petugas yang dibutuhkan = `⌈(kedatangan + antrean ÷ 10) ÷ laju per petugas�
 
 **Prakiraan masuk.** Sisa peserta = tiket aktif × tingkat hadir (bawaan 85%) − yang sudah masuk. Bila kapasitas semua gate tidak cukup sampai acara mulai, muncul peringatan berisi jumlah orang yang masih di luar. Berlaku mulai 3 jam sebelum acara, untuk kekurangan minimal 10 orang dan 2% peserta.
 
-**Tugas.** Tugas lewat tenggat atau berstatus *terhambat* masuk daftar. Dampaknya adalah jumlah tugas yang menunggunya, langsung maupun tidak langsung. Dampak ≥ 3 dianggap kritis.
+**Tugas.** Tugas lewat tenggat atau berstatus *terhambat* masuk daftar. Dampaknya adalah jumlah tugas yang menunggunya, langsung maupun tidak langsung. Dampak ≥ 3 dianggap kritis. Tugas yang terlambat karena prasyaratnya juga bermasalah tidak ditampilkan; hanya akar masalahnya.
 
 **Vendor.** Vendor yang belum tiba setelah jadwalnya masuk daftar, beserta jumlah tugas yang tertahan. Terlambat ≥ 30 menit atau menahan ≥ 3 tugas dianggap kritis.
 
