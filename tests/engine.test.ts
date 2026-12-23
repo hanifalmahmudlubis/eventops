@@ -147,6 +147,34 @@ describe('penyebab dan saran', () => {
   });
 });
 
+describe('petugas baru berubah', () => {
+  const moved = (minAgo: number, recent: EngineScan[]) => analyze(input({
+    gates: [gate(1, 3, { staffChangedAt: NOW - minAgo * MIN })], tickets: { active: 2000, checkedIn: 1700 },
+    reports: [report(1, 84, 0.5)], scans: recent,
+  }));
+  test('perubahan yang baru saja terjadi memakai kapasitas baru, bukan laju lama', () => {
+    const a = moved(0.2, scans(1, 20));
+    expect(a.gates[0]!.waitMinutes).toBeCloseTo(84 / 18);
+    expect(a.gates[0]!.status).toBe('clear');
+  });
+  test('laju hanya dihitung sejak perubahan', () => {
+    const a = moved(2, [...scans(1, 12, 4.9, 2.1), ...scans(1, 32, 1.9, 0.1)]);
+    expect(a.gates[0]!.throughput).toBeCloseTo(16);
+  });
+  test('gate yang baru diisi petugas belum dianggap berhenti', () => {
+    const reports = [report(1, 30, 6), report(1, 30, 1)];
+    const at = (minAgo: number) => only(input({ gates: [gate(1, 2, { staffChangedAt: NOW - minAgo * MIN })], reports }));
+    expect(at(1).status).not.toBe('stuck');
+    expect(at(4).status).toBe('stuck');
+  });
+  test('laju yang belum naik dalam 3 menit tidak langsung disebut lambat', () => {
+    const b = moved(2, scans(1, 6, 1.9, 0.1)).bottlenecks[0]!;
+    expect(b.cause).toContain('baru berubah');
+    expect(b.action).toBeUndefined();
+    expect(moved(6, scans(1, 15)).bottlenecks[0]!.cause).toContain('lebih lambat');
+  });
+});
+
 describe('prakiraan masuk', () => {
   test('memperingatkan bila kapasitas tidak cukup sampai acara mulai', () => {
     const a = analyze(input({ tickets: { active: 500, checkedIn: 0 } }));

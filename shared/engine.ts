@@ -20,6 +20,8 @@ interface GateDetail extends GateAnalysis {
   queueSince: number | null;
   stalled: boolean;
   observed: boolean;
+  /** Menit sejak jumlah petugas berubah. */
+  staffAge: number;
   rejects: { ratio: number; count: number; total: number; reason: string } | null;
 }
 
@@ -41,8 +43,12 @@ function analyzeGate(input: EngineInput, gate: EngineInput['gates'][number]): Ga
 
   const openFor = (now - event.gatesOpenAt) / MINUTE;
   const windowMin = openFor > 0 ? Math.min(T.RATE_WINDOW_MIN, Math.max(1, openFor)) : T.RATE_WINDOW_MIN;
-  const recent = accepted(scans, now - windowMin * MINUTE, now);
-  const throughput = recent / windowMin;
+  // Laju dari susunan petugas yang lama menyesatkan, jadi hitung hanya sejak susunan terakhir.
+  const staffAge = gate.staffChangedAt ? (now - gate.staffChangedAt) / MINUTE : Infinity;
+  const sinceChange = accepted(scans, now - Math.min(windowMin, staffAge) * MINUTE, now);
+  const settled = staffAge >= windowMin || sinceChange >= T.MIN_SCANS_FOR_RATE;
+  const recent = settled ? sinceChange : accepted(scans, now - windowMin * MINUTE, now);
+  const throughput = recent / (settled ? Math.max(Math.min(1, windowMin), Math.min(windowMin, staffAge)) : windowMin);
   const capacity = gate.isOpen ? gate.staff * gate.ratePerStaff : 0;
 
   const last = reports[0];
@@ -72,11 +78,11 @@ function analyzeGate(input: EngineInput, gate: EngineInput['gates'][number]): Ga
     queueSince = r.at;
   }
   const stalled = queue !== null && queue > 0 && gate.staff > 0
-    && openFor >= T.STALL_MIN
+    && openFor >= T.STALL_MIN && staffAge >= T.STALL_MIN
     && queueSince !== null && now - queueSince >= T.STALL_MIN * MINUTE
     && accepted(scans, now - T.STALL_MIN * MINUTE, now) === 0;
 
-  const observed = queue !== null && queue > 0 && recent >= T.MIN_SCANS_FOR_RATE;
+  const observed = settled && queue !== null && queue > 0 && recent >= T.MIN_SCANS_FOR_RATE;
   const service = observed ? throughput : capacity;
   const waitMinutes = queue === 0 ? 0 : queue === null || stalled || service <= 0 ? null : queue / service;
 
@@ -86,7 +92,7 @@ function analyzeGate(input: EngineInput, gate: EngineInput['gates'][number]): Ga
     status: gateStatus(),
     confidence: !usable ? 'low' : age <= T.REPORT_FRESH_MIN ? 'high' : 'medium',
     reportedAt: last?.at ?? null,
-    queueSince, stalled, observed,
+    queueSince, stalled, observed, staffAge,
     rejects: rejectStats(scans, now),
   };
 
@@ -155,6 +161,12 @@ function gateBottlenecks(gates: GateDetail[]): Bottleneck[] {
       };
     }
     if (g.observed && g.throughput < T.SLOW_RATIO * g.capacity) {
+      if (g.staffAge < T.STAFF_SETTLE_MIN) {
+        return {
+          cause: `Jumlah petugas baru berubah. Laju masih ${num(g.throughput)}/mnt dari kapasitas ${num(g.capacity)}/mnt.`,
+          advice: 'Tunggu beberapa menit dan pastikan petugas sudah di tempat.',
+        };
+      }
       return {
         cause: `Pemeriksaan lebih lambat dari biasanya: ${num(g.throughput)}/mnt dari kapasitas ${num(g.capacity)}/mnt.`,
         advice: 'Periksa kendala di meja petugas atau ganti perangkatnya.',
@@ -203,7 +215,7 @@ function gateTitle(g: GateDetail): string {
   const label = `Gate ${g.code}`;
   if (g.status === 'clear') return `${label}: banyak tiket ditolak`;
   const word = { stuck: 'macet', dense: 'padat', busy: 'ramai', closed: 'tutup' }[g.status];
-  return g.waitMinutes ? `${label} ${word}, tunggu ±${Math.round(g.waitMinutes)} menit` : `${label} ${word}`;
+  return g.waitMinutes && g.waitMinutes >= 1 ? `${label} ${word}, tunggu ±${Math.floor(g.waitMinutes)} menit` : `${label} ${word}`;
 }
 
 function forecastEntry(input: EngineInput, gates: GateDetail[]): Forecast {
@@ -230,7 +242,7 @@ function forecastBottleneck(input: EngineInput, f: Forecast): Bottleneck[] {
     kind: 'forecast',
     severity: f.lateCount >= expected * T.FORECAST_SERIOUS_RATIO ? 'serious' : 'warning',
     title: `±${f.lateCount} peserta belum masuk saat acara mulai`,
-    cause: `Masih ${f.remaining} orang diperkirakan datang, kapasitas semua gate ${num(f.capacityPerMin)}/mnt.`,
+    cause: `Masih ${f.remaining} orang diperkirakan datang, sedangkan semua gate melayani ${num(f.capacityPerMin)}/mnt.`,
     advice: 'Tambah petugas, buka gate lain, atau mundurkan jam mulai.',
     impact: f.lateCount,
   }];
@@ -318,7 +330,7 @@ const compare = (a: Bottleneck, b: Bottleneck) =>
   rank(a.severity) - rank(b.severity) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.impact - a.impact;
 
 function publicGate(g: GateDetail): GateAnalysis {
-  const { ratePerStaff: _r, queueSince: _q, stalled: _s, observed: _o, rejects: _j, ...rest } = g;
+  const { ratePerStaff: _r, queueSince: _q, stalled: _s, observed: _o, staffAge: _a, rejects: _j, ...rest } = g;
   return rest;
 }
 

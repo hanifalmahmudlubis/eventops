@@ -16,6 +16,7 @@ export default function Control() {
   const { event } = useEvent();
   useTitle(`Ruang kendali ${event.name}`);
   const { data, connected } = useLive(event.id);
+  const [moved, setMoved] = useState('');
   if (!data) return <Loading />;
   const { gates, bottlenecks } = data.analysis;
   const perDot = Math.max(1, Math.ceil(Math.max(0, ...gates.map((g) => g.queue ?? 0)) / MAX_DOTS));
@@ -28,20 +29,23 @@ export default function Control() {
       </div>
       <Pulse data={data} />
       <div className="control">
+        <div className="stack">
         <section className="panel" aria-labelledby="judul-gate">
           <header><h2 id="judul-gate">Gate</h2>{gates.length > 0 && <span className="muted small">1 titik = {perDot} orang antre</span>}</header>
           {gates.length === 0
             ? <Empty title="Belum ada gate" action={<Link className="btn primary" to="pengaturan">Tambah gate</Link>}>Tambahkan gate agar check-in bisa dipantau.</Empty>
             : gates.map((g) => <Lane key={g.id} gate={g} perDot={perDot} now={data.now} />)}
         </section>
+        <Arrivals data={data} />
+        </div>
         <section className="panel" aria-labelledby="judul-hambatan">
           <header><h2 id="judul-hambatan">Perlu ditangani</h2><span className="muted small" role="status">{bottlenecks.length ? `${bottlenecks.length} masalah${critical ? `, ${critical} kritis` : ''}` : 'Tidak ada masalah'}</span></header>
+          {moved && <div className="notice good row between" role="status" style={{ margin: 12 }}><span style={{ flex: 1 }}>{moved}</span><button className="btn" onClick={() => setMoved('')}>Tutup</button></div>}
           {bottlenecks.length === 0 && <Empty title="Semua lancar">Masalah di gate, tugas, atau vendor akan muncul di sini beserta sarannya.</Empty>}
-          <ul>{bottlenecks.map((b) => <Issue key={b.key} item={b} gates={gates} />)}</ul>
+          <ul>{bottlenecks.map((b) => <Issue key={b.key} item={b} gates={gates} onMoved={setMoved} />)}</ul>
         </section>
       </div>
-      <div className="two"><Arrivals data={data} /><Feed data={data} /></div>
-      <Incidents />
+      <div className="two"><Feed data={data} /><Incidents /></div>
     </div>
   );
 }
@@ -59,8 +63,8 @@ function Pulse({ data }: { data: LiveSnapshot }) {
     <dl className="panel pulse num">
       <div><dt>Sudah masuk</dt><dd className="count">{num(stats.checkedIn)} <small>dari {num(stats.active)} tiket</small></dd>
         <div className="meter" role="img" aria-label={`${Math.round(ratio * 100)}% tiket sudah masuk`}><i style={{ transform: `scaleX(${ratio})` }} /></div></div>
-      <div><dt>Laju masuk</dt><dd>{num(rate)}/mnt</dd><span className="note">kapasitas {num(forecast.capacityPerMin)}/mnt</span></div>
-      <div><dt>Tunggu terlama</dt><dd>{worst ? `±${Math.round(worst.waitMinutes!)} mnt` : '0 mnt'}</dd><span className="note">{worst ? `Gate ${worst.code}` : uncounted ? `${uncounted} gate belum dihitung` : 'tidak ada antrean'}</span></div>
+      <div><dt>Laju masuk</dt><dd>{num(rate)}/mnt</dd><span className="note">petugas sanggup {num(open.reduce((s, g) => s + g.capacity, 0))}/mnt</span></div>
+      <div><dt>Tunggu terlama</dt><dd>{worst ? `±${Math.floor(worst.waitMinutes!)} mnt` : '0 mnt'}</dd><span className="note">{worst ? `Gate ${worst.code}` : uncounted ? `${uncounted} gate belum dihitung` : 'tidak ada antrean'}</span></div>
       <div><dt>Semua masuk</dt><dd>{forecast.remaining === 0 ? 'Selesai' : forecast.clearsAt ? formatTime(forecast.clearsAt, event.utcOffset) : 'Belum pasti'}</dd><span className="note">sisa ±{num(forecast.remaining)} orang</span></div>
       <div><dt>Acara mulai</dt><dd>{formatTime(event.startsAt, event.utcOffset)}</dd><span className="note">{toStart <= 0 ? 'sudah berjalan' : toStart < 120 ? `${toStart} menit lagi` : zoneName(event.utcOffset)}</span></div>
     </dl>
@@ -80,7 +84,7 @@ function Lane({ gate: g, perDot, now }: { gate: GateAnalysis; perDot: number; no
         )}
       </div>
       <div className="state">
-        <strong className="row" style={{ gap: 6 }}><Icon size={18} aria-hidden style={{ color: 'var(--tone-ink)' }} />{GATE_STATUS[g.status]}{!closed && g.waitMinutes !== null && g.waitMinutes >= 1 ? `, ±${Math.round(g.waitMinutes)} mnt` : ''}</strong>
+        <strong className="row" style={{ gap: 6 }}><Icon size={18} aria-hidden style={{ color: 'var(--tone-ink)' }} />{GATE_STATUS[g.status]}{!closed && g.waitMinutes !== null && g.waitMinutes >= 1 ? `, ±${Math.floor(g.waitMinutes)} mnt` : ''}</strong>
         <span className="small num">{num(g.throughput)} dari {num(g.capacity)} orang/mnt</span>
         <span className="small muted">{g.staff} petugas{age === null ? '' : `, dihitung ${age < 1 ? 'baru saja' : `${age} mnt lalu`}`}</span>
       </div>
@@ -88,7 +92,7 @@ function Lane({ gate: g, perDot, now }: { gate: GateAnalysis; perDot: number; no
   );
 }
 
-function Issue({ item: b, gates }: { item: Bottleneck; gates: GateAnalysis[] }) {
+function Issue({ item: b, gates, onMoved }: { item: Bottleneck; gates: GateAnalysis[]; onMoved: (text: string) => void }) {
   const { label, tone } = SEVERITY[b.severity];
   const Icon = TONE_ICON[tone];
   return (
@@ -98,7 +102,7 @@ function Issue({ item: b, gates }: { item: Bottleneck; gates: GateAnalysis[] }) 
         <h3>{b.title}</h3>
         <p>{b.cause}</p>
         <p className="muted">{b.advice}</p>
-        {b.action && <MoveButton action={b.action} gates={gates} />}
+        {b.action && <MoveButton action={b.action} gates={gates} onMoved={onMoved} />}
         {b.kind === 'task' && <Link to="tugas">Buka tugas</Link>}
         {b.kind === 'vendor' && <Link to="vendor">Buka vendor</Link>}
       </div>
@@ -106,25 +110,21 @@ function Issue({ item: b, gates }: { item: Bottleneck; gates: GateAnalysis[] }) 
   );
 }
 
-function MoveButton({ action, gates }: { action: MoveStaffAction; gates: GateAnalysis[] }) {
+function MoveButton({ action, gates, onMoved }: { action: MoveStaffAction; gates: GateAnalysis[]; onMoved: (text: string) => void }) {
   const { event } = useEvent();
   const act = useAct();
   const [busy, setBusy] = useState(false);
   const code = (id: number) => gates.find((g) => g.id === id)?.code;
   const { fromGateId, toGateId, count } = action;
-  const [done, setDone] = useState('');
   return (
-    <>
       <button className="btn primary" disabled={busy} onClick={async () => {
         setBusy(true);
         await act(async () => {
           const { names } = await api<{ names: string[] }>('POST', `/events/${event.id}/move-staff`, { fromGateId, toGateId, count });
-          setDone(`${names.join(' dan ')} dipindahkan ke Gate ${code(toGateId)}. Beri tahu lewat HT.`);
+          onMoved(`${names.join(' dan ')} dipindahkan ke Gate ${code(toGateId)}. Beri tahu lewat HT.`);
         });
         setBusy(false);
       }}><ArrowRightLeft size={18} aria-hidden />Pindahkan {count} petugas ke Gate {code(toGateId)}</button>
-      {done && <p className="notice good" role="status">{done}</p>}
-    </>
   );
 }
 
@@ -176,7 +176,7 @@ function Incidents() {
       <header><h2 id="judul-insiden">Riwayat insiden</h2></header>
       <div className="scroll"><table>
         <thead><tr><th>Mulai</th><th>Insiden</th><th>Tingkat</th><th>Lama</th></tr></thead>
-        <tbody>{data.slice(0, 12).map((i) => {
+        <tbody>{data.slice(0, 8).map((i) => {
           const minutes = Math.max(1, Math.round(((i.closedAt ?? i.lastSeenAt) - i.openedAt) / 60_000));
           return (
             <tr key={i.id}><td className="num">{formatShort(i.openedAt, event.utcOffset)}</td><td>{i.title}</td>

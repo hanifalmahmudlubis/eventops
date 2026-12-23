@@ -39,6 +39,23 @@ describe('panitia', () => {
   });
 });
 
+test('perubahan petugas dicatat di gate asal dan tujuan', async () => {
+  const a = await member('gate', 'a@uji.test', e.gateA);
+  const changed = () => t.db.prepare('SELECT staff_changed_at at FROM gates WHERE event_id = ? ORDER BY code').all(e.id).map((g) => (g as { at: number | null }).at);
+  expect(changed()).toEqual([null, null]);
+  await patch(`members/${a.id}`, { duty: 'on' });
+  const first = t.clock.now;
+  expect(changed()).toEqual([first, null]);
+  t.clock.now += MIN;
+  await patch(`members/${a.id}`, { position: 'Kepala' });
+  expect(changed()).toEqual([first, null]);
+  await post('move-staff', { fromGateId: e.gateA, toGateId: e.gateB, count: 1 });
+  expect(changed()).toEqual([t.clock.now, t.clock.now]);
+  t.clock.now += MIN;
+  await t.call(t.admin, 'DELETE', `/events/${e.id}/members/${a.id}`);
+  expect(changed()).toEqual([t.clock.now - MIN, t.clock.now]);
+});
+
 describe('tugas', () => {
   const task = (over = {}) => ({ title: 'Pasang panggung', description: '', memberId: null, vendorId: null, priority: 'normal', dueAt: null, dependsOn: [], ...over });
   test('panitia hanya mengubah status tugasnya sendiri', async () => {

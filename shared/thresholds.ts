@@ -24,6 +24,8 @@ export const REJECT_MIN_SCANS = 8;
 export const REJECT_RATIO = 0.2;
 export const SLOW_RATIO = 0.6;
 export const MIN_SCANS_FOR_RATE = 3;
+/** Setelah jumlah petugas berubah, laju diberi waktu selama ini untuk menyesuaikan. */
+export const STAFF_SETTLE_MIN = 3;
 
 /** Antrean harus habis dalam waktu ini setelah petugas ditambah. */
 export const DRAIN_MIN = 10;

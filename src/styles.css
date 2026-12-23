@@ -42,7 +42,7 @@ button, a, select, summary, label:has(input[type='checkbox'], input[type='radio'
 .skip:focus { top: 8px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .between { justify-content: space-between; }
-.stack { display: grid; gap: 16px; align-content: start; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
 .stack > * { min-width: 0; }
 .tight { gap: 8px; }
 
@@ -88,7 +88,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .pad { padding: 16px; }
 .panel > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.scroll { overflow-x: auto; }
+.scroll { overflow-x: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 600; font-size: .875rem; color: var(--muted); white-space: nowrap; }
 th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -164,8 +164,8 @@ dialog > form > div { padding: 20px; }
 .live[data-tone='clear'] i { animation: beat 2.4s ease-in-out infinite; }
 @keyframes beat { 50% { opacity: .35; } }
 .bars { display: flex; align-items: flex-end; gap: 2px; height: 132px; border-bottom: 1px solid var(--control); }
-.bars button { flex: 1 1 0; min-width: 0; max-width: 44px; height: 100%; padding: 0; border: 0; background: none; display: flex; align-items: flex-end; position: relative; }
-.bars button i { width: 100%; background: var(--primary); border-radius: 3px 3px 0 0; min-height: 2px; }
+.bars button { flex: 1 1 0; min-width: 0; max-width: 64px; height: 100%; padding: 0; border: 0; background: none; position: relative; }
+.bars button i { position: absolute; inset: auto 0 0; background: var(--primary); border-radius: 3px 3px 0 0; min-height: 2px; }
 .bars button:hover i, .bars button:focus-visible i { background: var(--primary-strong); }
 .bars button.partial i { opacity: .45; }
 .tip { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 4px 8px; border-radius: 4px; font-size: .8125rem; white-space: nowrap; pointer-events: none; opacity: 0; z-index: 2; }
@@ -230,7 +230,7 @@ dialog > form > div { padding: 20px; }
 .login .mini { display: grid; gap: 10px; }
 .login .mini > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); background: #1d0d49; border-radius: 4px; overflow: hidden; align-items: center; }
 .login .mini b { background: var(--tone); display: grid; place-items: center; height: 46px; font: 700 1.5rem var(--sign); }
-.login .mini .dots { grid-template-rows: repeat(2, 11px); padding-right: 12px; border-right: 4px solid var(--tone); }
+.login .mini .dots { grid-template-rows: repeat(2, 11px); justify-content: start; padding-right: 12px; border-right: 4px solid var(--tone); }
 .login .mini .dots i { width: 11px; height: 11px; }
 .login main { display: grid; place-content: center; padding: 24px; grid-template-columns: min(100%, 360px); }
 
@@ -247,7 +247,7 @@ dialog > form > div { padding: 20px; }
   .main { padding: 16px 12px calc(88px + env(safe-area-inset-bottom)); }
   .tabbar { display: flex; position: fixed; inset: auto 0 0; z-index: 20; background: var(--rail); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
   .tabbar a, .tabbar summary { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 2px; min-height: 54px; color: var(--rail-muted); font-size: .8125rem; font-weight: 500; text-decoration: none; border-radius: 4px; list-style: none; }
-  .tabbar > details { flex: 1; } .tabbar summary::-webkit-details-marker { display: none; }
+  .tabbar > a { white-space: nowrap; letter-spacing: -.01em; } .tabbar > details { flex: 1; } .tabbar summary::-webkit-details-marker { display: none; }
   .tabbar a[aria-current='page'] { color: #fff; background: var(--rail-active); }
   .tabbar .sheet { position: fixed; inset: auto 8px calc(70px + env(safe-area-inset-bottom)); background: var(--rail); border-radius: 8px; padding: 8px; box-shadow: var(--shadow); }
   .tabbar .sheet a, .tabbar .sheet button { display: flex; gap: 12px; align-items: center; justify-content: flex-start; width: 100%; min-height: 48px; padding: 8px 14px; font-size: 1rem; color: #fff; background: none; border: 0; }
@@ -273,3 +273,4 @@ dialog > form > div { padding: 20px; }
   .topbar, .noprint { display: none !important; }
   body { background: #fff; } .ticket { grid-template-columns: minmax(0, 1fr) 290px; break-inside: avoid; }
 }
+td.num { white-space: nowrap; }

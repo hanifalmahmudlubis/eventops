@@ -46,7 +46,7 @@ function Form({ initialStaff }: { initialStaff: number[] }) {
   return (
     <div className="stack">
       <h1>Simulasi antrean</h1>
-      <div className="control" style={{ gridTemplateColumns: undefined }}>
+      <div className="control">
         <section className="panel" aria-labelledby="judul-hasil">
           <header><h2 id="judul-hasil">Perkiraan</h2><Tag tone={fine ? 'clear' : 'dense'}>{fine ? 'Petugas cukup' : 'Perlu diatur lagi'}</Tag></header>
           <div className="pad stack">
@@ -80,7 +80,8 @@ function Form({ initialStaff }: { initialStaff: number[] }) {
             <Field label="Gate dibuka sebelum acara (menit)">{(p) => <input {...p} type="number" min={1} max={600} value={minutes} onChange={(e) => setMinutes(e.target.value)} />}</Field>
             <Field label="Pola kedatangan">{(p) => <select {...p} value={pattern} onChange={(e) => setPattern(e.target.value as ArrivalPattern)}>{Object.entries(PATTERN).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>}</Field>
             <div className="stack tight">
-              <p>{isBest ? `Susunan ini sudah memakai petugas paling sedikit agar tunggu di bawah ${WAIT_DENSE} menit.` : `Agar tunggu di bawah ${WAIT_DENSE} menit, perlu minimal ${totalAdvice} petugas. Sekarang ${totalStaff}.`}</p>
+              <p>{isBest ? `Susunan ini sudah memakai petugas paling sedikit agar tunggu di bawah ${WAIT_DENSE} menit.` : fine ? `Susunan ini cukup dengan ${totalStaff} petugas. Paling sedikit ${totalAdvice} petugas agar tunggu tetap di bawah ${WAIT_DENSE} menit.`
+                : `Agar tunggu di bawah ${WAIT_DENSE} menit, perlu minimal ${totalAdvice} petugas. Sekarang ${totalStaff}.`}</p>
               {!isBest && <button className="btn primary" onClick={() => setStaff(advice)}>Coba susunan yang disarankan</button>}
               <p className="small muted">Simulasi tidak mengubah penempatan panitia. Peserta yang gagal scan dan rombongan besar tidak ikut dihitung.</p>
             </div>

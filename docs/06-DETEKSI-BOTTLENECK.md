@@ -4,7 +4,7 @@ Mesin ada di `shared/engine.ts`. Semua angka di bawah menjadi konstanta di `shar
 
 ## Gate
 
-**Laju** = scan diterima dalam 5 menit terakhir ÷ lama jendela. Jendela dipendekkan (minimal 1 menit) bila gate baru dibuka.
+**Laju** = scan diterima dalam 5 menit terakhir ÷ lama jendela. Jendela dipendekkan (minimal 1 menit) bila gate baru dibuka. Bila jumlah petugas baru berubah, laju dihitung sejak perubahan itu; sebelum ada 3 scan, waktu tunggu memakai kapasitas.
 
 **Kapasitas** = petugas bertugas × laju normal per petugas. Bawaan 6 orang per menit, yaitu 10 detik per orang.
 
@@ -35,7 +35,7 @@ Diperiksa berurutan; yang pertama cocok dipakai:
 1. **Tanpa petugas** → tugaskan petugas.
 2. **Berhenti** (ada antrean, tidak ada scan) → periksa perangkat dan jaringan.
 3. **Banyak penolakan** (≥ 20% dari minimal 8 scan dalam 10 menit) → buka meja bantuan, disertai alasan terbanyak.
-4. **Layanan lambat** (laju < 60% kapasitas saat ada antrean) → bantu petugas atau ganti perangkat.
+4. **Layanan lambat** (laju < 60% kapasitas saat ada antrean) → bantu petugas atau ganti perangkat. Dalam 3 menit setelah jumlah petugas berubah, sarannya menunggu dulu.
 5. **Kurang petugas** → pindahkan petugas dari gate lain.
 
 Petugas yang dibutuhkan = `⌈(kedatangan + antrean ÷ 10) ÷ laju per petugas⌉`, yaitu cukup untuk menghabiskan antrean dalam 10 menit. Gate penyumbang harus berstatus lancar, punya minimal 2 petugas, dan bebannya tetap ≤ 70% setelah disumbang. Bila tidak ada, sarannya mengarahkan peserta ke gate dengan waktu tunggu terpendek.

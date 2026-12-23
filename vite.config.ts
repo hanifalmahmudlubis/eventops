@@ -3,6 +3,6 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173, proxy: { '/api': { target: 'http://127.0.0.1:8787', changeOrigin: false } } },
+  server: { port: 5173, proxy: { '/api': { target: process.env.API ?? 'http://127.0.0.1:8787', changeOrigin: false } } },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 });

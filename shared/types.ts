@@ -15,6 +15,8 @@ export interface EngineGate {
   isOpen: boolean;
   staff: number;
   ratePerStaff: number;
+  /** Kapan jumlah petugas yang bertugas terakhir berubah. */
+  staffChangedAt?: number | null;
 }
 export interface EngineScan {
   gateId: number;

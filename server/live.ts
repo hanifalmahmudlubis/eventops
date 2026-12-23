@@ -95,10 +95,12 @@ export class Live {
       FROM tickets WHERE event_id = ? AND status = 'active'`).get(eventId) as { active: number; checkedIn: number; pending: number };
     const since = now - LOOKBACK_MIN * MINUTE;
 
+    const staffChanges = new Map((db.prepare('SELECT id, staff_changed_at at FROM gates WHERE event_id = ?').all(eventId) as { id: number; at: number | null }[]).map((g) => [g.id, g.at]));
+
     const input: EngineInput = {
       now,
       event,
-      gates: gatesOf(db, eventId).map((g) => ({ ...g, staff: members.filter((m) => m.gateId === g.id && m.duty === 'on').length })),
+      gates: gatesOf(db, eventId).map((g) => ({ ...g, staff: members.filter((m) => m.gateId === g.id && m.duty === 'on').length, staffChangedAt: staffChanges.get(g.id) ?? null })),
       scans: db.prepare('SELECT gate_id gateId, scanned_at at, result FROM scans WHERE event_id = ? AND scanned_at > ?').all(eventId, since) as EngineScan[],
       reports: db.prepare('SELECT gate_id gateId, count, reported_at at FROM queue_reports WHERE event_id = ? AND reported_at > ?').all(eventId, since) as EngineReport[],
       tickets: counts,
@@ -122,7 +124,7 @@ export class Live {
 
   private arrivals(eventId: number, from: number, to: number): LiveSnapshot['arrivals'] {
     const length = Math.min(MAX_BUCKETS, Math.max(0, Math.ceil((to - from) / BUCKET_MS)));
-    const rows = this.db.prepare(`SELECT (scanned_at - ?) / ${BUCKET_MS} bucket, count(*) n FROM scans
+    const rows = this.db.prepare(`SELECT CAST((scanned_at - ?) / ${BUCKET_MS} AS INTEGER) bucket, count(*) n FROM scans
       WHERE event_id = ? AND result = 'accepted' AND scanned_at >= ? GROUP BY bucket`).all(from, eventId, from) as { bucket: number; n: number }[];
     const byBucket = new Map(rows.map((r) => [r.bucket, r.n]));
     return Array.from({ length }, (_, i) => ({ at: from + i * BUCKET_MS, count: byBucket.get(i) ?? 0 }));

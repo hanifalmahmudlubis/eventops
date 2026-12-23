@@ -8,10 +8,20 @@ const MemberBody = z.object({ userId: id, division: text(60, 'Isi divisi.'), pos
 const MemberPatch = MemberBody.omit({ userId: true }).extend({ duty }).partial();
 const Move = z.object({ fromGateId: id, toGateId: id, count: z.number().int().min(1).max(20) });
 
-export function crewRoutes({ app, db, auth, live }: Ctx): void {
+export function crewRoutes({ app, db, now, auth, live }: Ctx): void {
   const checkGate = (eventId: number, gateId: number | null | undefined) => {
     if (gateId && !db.prepare('SELECT 1 FROM gates WHERE id = ? AND event_id = ?').get(gateId, eventId)) throw new HttpError(400, 'Pilih gate acara ini.', { gateId: 'Pilih gate.' });
   };
+
+  /** Menjalankan perubahan panitia dan mencatat gate mana yang jumlah petugasnya jadi berbeda. */
+  const changingStaff = <T>(eventId: number, change: () => T): T => db.transaction(() => {
+    const count = () => new Map((db.prepare(`SELECT g.id, count(m.id) n FROM gates g LEFT JOIN members m ON m.gate_id = g.id AND m.duty = 'on'
+      WHERE g.event_id = ? GROUP BY g.id`).all(eventId) as { id: number; n: number }[]).map((g) => [g.id, g.n]));
+    const before = count();
+    const result = change();
+    for (const [gateId, n] of count()) if (n !== before.get(gateId)) update(db, 'gates', gateId, { staff_changed_at: now() });
+    return result;
+  }).immediate();
 
   app.get('/api/events/:id/members', async (req) => {
     const { id: eventId } = params(req, 'id');
@@ -42,7 +52,7 @@ export function crewRoutes({ app, db, auth, live }: Ctx): void {
     }
     if (!memberById(db, eventId, mid)) throw notFound('Panitia');
     checkGate(eventId, b.gateId);
-    update(db, 'members', mid, { division: b.division, position: b.position, gate_id: b.gateId, duty: b.duty });
+    changingStaff(eventId, () => update(db, 'members', mid, { division: b.division, position: b.position, gate_id: b.gateId, duty: b.duty }));
     live.touch(eventId);
     return { ok: true };
   });
@@ -50,7 +60,7 @@ export function crewRoutes({ app, db, auth, live }: Ctx): void {
     const { id: eventId, mid } = params(req, 'id', 'mid');
     auth.event(req, eventId);
     if (!memberById(db, eventId, mid)) throw notFound('Panitia');
-    db.prepare('DELETE FROM members WHERE id = ?').run(mid);
+    changingStaff(eventId, () => db.prepare('DELETE FROM members WHERE id = ?').run(mid));
     live.touch(eventId);
     return reply.status(204).send();
   });
@@ -61,13 +71,13 @@ export function crewRoutes({ app, db, auth, live }: Ctx): void {
     const b = parse(Move, req.body);
     checkGate(eventId, b.fromGateId);
     checkGate(eventId, b.toGateId);
-    const names = db.transaction(() => {
+    const names = changingStaff(eventId, () => {
       const staff = db.prepare(`SELECT m.id, u.name FROM members m JOIN users u ON u.id = m.user_id
         WHERE m.event_id = ? AND m.gate_id = ? AND m.duty = 'on' ORDER BY m.id DESC LIMIT ?`).all(eventId, b.fromGateId, b.count) as { id: number; name: string }[];
       if (staff.length < b.count) throw new HttpError(409, 'Petugas di gate asal sudah berubah. Lihat saran terbaru di ruang kendali.');
       for (const s of staff) update(db, 'members', s.id, { gate_id: b.toGateId });
       return staff.map((s) => s.name);
-    }).immediate();
+    });
     live.touch(eventId);
     return { names };
   });

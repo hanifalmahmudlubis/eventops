@@ -78,7 +78,7 @@ CREATE TABLE incidents (
   title TEXT NOT NULL, opened_at INTEGER NOT NULL, last_seen_at INTEGER NOT NULL, closed_at INTEGER
 );
 CREATE UNIQUE INDEX incidents_open ON incidents (event_id, key) WHERE closed_at IS NULL;
-`];
+`, 'ALTER TABLE gates ADD COLUMN staff_changed_at INTEGER;'];
 
 export function openDb(path: string): Db {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });

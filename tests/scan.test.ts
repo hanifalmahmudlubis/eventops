@@ -81,3 +81,13 @@ test('laporan antrean tampil di ruang kendali', async () => {
   expect(live.analysis.gates[0]).toMatchObject({ code: 'A', queue: 12, staff: 1, status: 'clear' });
   expect(live.stats).toMatchObject({ active: 12, checkedIn: 0 });
 });
+
+test('grafik kedatangan menghitung scan diterima per 5 menit', async () => {
+  const second = (await t.register(e.slug, e.free, 'dua@uji.test')).body.code;
+  await scan(code, { ageMs: 12 * MIN });
+  await scan(second, { ageMs: 11 * MIN });
+  await scan(second);
+  const { arrivals } = (await t.call(t.admin, 'GET', `/events/${e.id}/live`)).body;
+  expect(arrivals).toHaveLength(6);
+  expect(arrivals.map((a: { count: number }) => a.count)).toEqual([0, 0, 0, 2, 0, 0]);
+});

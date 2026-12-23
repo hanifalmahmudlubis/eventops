@@ -27,7 +27,7 @@ erDiagram
 | `sessions` | `token_hash`, `user_id`, `expires_at` |
 | `events` | `slug` unik, `starts_at`, `ends_at`, `gates_open_at`, `utc_offset` (7, 8, 9), `show_rate`, `status` |
 | `ticket_types` | `price`, `quota` |
-| `gates` | `code`, `rate_per_staff` (orang per menit), `is_open` |
+| `gates` | `code`, `rate_per_staff` (orang per menit), `is_open`, `staff_changed_at` (kapan jumlah petugas terakhir berubah) |
 | `tickets` | `code` unik, `payment` (`free`, `pending`, `paid`), `status` (`active`, `cancelled`), `gate_id` saran, `checked_in_at`, `checked_in_gate_id` |
 | `scans` | `client_id` unik, `result`, `scanned_at` |
 | `queue_reports` | `count`, `reported_at` |
