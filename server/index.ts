@@ -8,7 +8,7 @@ if (NODE_ENV === 'production' && !ORIGIN) {
 }
 
 const db = openDb(DB_PATH);
-const app = await buildApp({ db, staticDir: 'dist', logger: true, trustProxy: TRUST_PROXY === '1', ...(ORIGIN ? { origin: ORIGIN } : {}) });
+const app = await buildApp({ db, staticDir: 'dist', logger: true, trustProxy: TRUST_PROXY ?? '', ...(ORIGIN ? { origin: ORIGIN } : {}) });
 await app.listen({ port: Number(PORT), host: HOST });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, async () => {

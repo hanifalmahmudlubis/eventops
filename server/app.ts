@@ -20,7 +20,8 @@ export interface AppOptions {
   now?: () => number;
   /** Alamat publik aplikasi. Mengaktifkan cookie `Secure` bila memakai HTTPS. */
   origin?: string;
-  trustProxy?: boolean;
+  /** Alamat reverse proxy yang dipercaya, misalnya `loopback`. */
+  trustProxy?: string;
   staticDir?: string;
   logger?: boolean;
 }
@@ -39,7 +40,7 @@ const CSP = [
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const { db, now = Date.now, origin, staticDir } = options;
-  const app = Fastify({ logger: options.logger ?? false, trustProxy: options.trustProxy ?? false, bodyLimit: 64 * 1024, forceCloseConnections: true });
+  const app = Fastify({ logger: options.logger ?? false, trustProxy: options.trustProxy || false, bodyLimit: 64 * 1024, forceCloseConnections: true });
   app.removeContentTypeParser('text/plain');
   await app.register(cookie);
 

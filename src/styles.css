@@ -142,6 +142,7 @@ dialog > form > div { padding: 20px; }
 .meter { height: 8px; background: var(--sunken); border-radius: 2px; overflow: hidden; margin-top: 8px; }
 .meter i { display: block; height: 100%; background: var(--primary); transform-origin: left; transition: transform .24s; }
 .control { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+.control.sim { grid-template-columns: minmax(0, 1fr) 300px; }
 .lane { display: grid; grid-template-columns: 64px minmax(0, 1fr) 216px; min-height: 108px; border-bottom: 1px solid var(--line); }
 .lane:last-child { border-bottom: 0; }
 .lane .sign { display: grid; place-items: center; background: var(--tone-bg); color: var(--tone-ink); font: 700 2.5rem/1 var(--sign); }
@@ -235,7 +236,7 @@ dialog > form > div { padding: 20px; }
 .login main { display: grid; place-content: center; padding: 24px; grid-template-columns: min(100%, 360px); }
 
 @media (max-width: 1100px) {
-  .control { grid-template-columns: minmax(0, 1fr); }
+  .control, .control.sim { grid-template-columns: minmax(0, 1fr); }
   .control > :last-child { order: -1; }
   .pulse { grid-template-columns: repeat(4, 1fr); }
   .pulse > div:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }

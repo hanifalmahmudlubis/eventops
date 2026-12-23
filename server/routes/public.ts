@@ -18,8 +18,9 @@ export function newCode(): string {
 
 export function publicRoutes({ app, db, now, live }: Ctx): void {
   // Longgar karena satu kampus atau kantor sering berbagi satu alamat IP.
-  const registrations = new RateLimiter(60, 10 * 60_000);
-  const lookups = new RateLimiter(120, 60_000);
+  const registrations = new RateLimiter(300, 10 * 60_000);
+  // Hanya kode yang salah yang dihitung, supaya peserta di jaringan acara selalu bisa menampilkan QR-nya.
+  const wrongCodes = new RateLimiter(120, 60_000);
 
   const openEvent = (slug: string) => {
     const event = db.prepare(`SELECT ${EVENT_COLUMNS} FROM events e WHERE e.slug = ? AND e.status = 'open'`).get(slug) as EventInfo | undefined;
@@ -68,13 +69,15 @@ export function publicRoutes({ app, db, now, live }: Ctx): void {
   }
 
   app.get<{ Params: { code: string } }>('/api/public/tickets/:code', async (req) => {
-    lookups.check(req.ip, now());
     const code = normalizeCode(req.params.code);
     const ticket = code && db.prepare(`SELECT t.code, t.holder_name holderName, tt.name typeName, tt.price, t.payment, t.status, t.checked_in_at checkedInAt,
       g.code gateCode, g.name gateName, e.name eventName, e.venue, e.starts_at startsAt, e.gates_open_at gatesOpenAt, e.utc_offset utcOffset, e.slug
       FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id JOIN events e ON e.id = t.event_id LEFT JOIN gates g ON g.id = t.gate_id
       WHERE t.code = ?`).get(code);
-    if (!ticket) throw notFound('Tiket');
+    if (!ticket) {
+      wrongCodes.check(req.ip, now());
+      throw notFound('Tiket');
+    }
     return ticket as PublicTicket;
   });
 }

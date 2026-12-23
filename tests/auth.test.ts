@@ -73,3 +73,15 @@ describe('peran', () => {
     expect((await t.call(null, 'GET', '/events')).status).toBe(401);
   });
 });
+
+test('alamat palsu di X-Forwarded-For tidak mengakali pembatas login', async () => {
+  const proxied = await setup({ trustProxy: 'loopback' });
+  let last = 0;
+  for (let i = 0; i < 11; i++) {
+    last = (await proxied.call(null, 'POST', '/login', { email: 'x@uji.test', password: 'salah-salah' }, { 'x-forwarded-for': `10.0.0.${i}, 203.0.113.7` })).status;
+  }
+  expect(last).toBe(429);
+  const other = await proxied.call(null, 'POST', '/login', { email: 'x@uji.test', password: 'salah-salah' }, { 'x-forwarded-for': '203.0.113.8' });
+  expect(other.status).toBe(401);
+  await proxied.app.close();
+});

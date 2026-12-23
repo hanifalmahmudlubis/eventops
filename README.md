@@ -2,6 +2,8 @@
 
 Platform operasional acara. Peserta mendaftar dan mendapat tiket QR, petugas memindainya di gate, dan koordinator melihat apa yang macet, mengapa, dan apa yang harus dilakukan.
 
+![Ruang kendali: Gate B padat, beserta saran memindahkan petugas](docs/img/ruang-kendali.jpg)
+
 ## Yang bisa dilakukan
 
 - **Deteksi bottleneck.** Gate padat, tugas yang menahan tugas lain, dan vendor terlambat muncul dalam satu daftar beserta sarannya. [Cara menghitungnya](docs/06-DETEKSI-BOTTLENECK.md).
@@ -31,6 +33,12 @@ Buka http://localhost:5173. Semua akun contoh memakai kata sandi `password`:
 | `panitia@eventops.test` | Panitia |
 
 Untuk melihat dashboard bergerak, jalankan `npm run demo:live` di terminal lain.
+
+## Tampilan
+
+| Simulasi | Check-in di HP | Mode gelap |
+|---|---|---|
+| ![Simulasi antrean](docs/img/simulasi.jpg) | ![Check-in di HP](docs/img/check-in-hp.jpg) | ![Ruang kendali mode gelap](docs/img/mode-gelap.jpg) |
 
 ## Dokumen
 

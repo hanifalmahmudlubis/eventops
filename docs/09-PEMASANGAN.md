@@ -29,7 +29,7 @@ NODE_ENV=production ORIGIN=https://acara.contoh.id npm start
 | `HOST` | `127.0.0.1` | Alamat yang didengarkan |
 | `DB_PATH` | `data/eventops.db` | Letak database |
 | `ORIGIN` | kosong | Alamat publik aplikasi; wajib di produksi |
-| `TRUST_PROXY` | kosong | Isi `1` bila berada di belakang reverse proxy |
+| `TRUST_PROXY` | kosong | Alamat reverse proxy yang dipercaya; `loopback` bila berada di mesin yang sama. Wajib bila ada proxy, karena tanpa ini semua pengunjung dianggap satu alamat dan cepat terkena batas |
 
 Pasang reverse proxy dengan HTTPS di depannya. **Kamera HP hanya bisa dipakai lewat HTTPS** atau `localhost`; tanpa HTTPS, petugas masih bisa mengetik kode atau memakai pemindai USB. Untuk siaran live, matikan *buffering* di proxy pada alamat `/api/events/*/stream`.
 

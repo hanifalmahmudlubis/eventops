@@ -8,10 +8,10 @@ export const START = Date.UTC(2027, 0, 10, 2, 0);
 const PASSWORD = 'rahasia-uji';
 const hash = await hashPassword(PASSWORD);
 
-export async function setup() {
+export async function setup(options: { trustProxy?: string } = {}) {
   const clock = { now: START - 30 * MIN };
   const db = openDb(':memory:');
-  const app = await buildApp({ db, now: () => clock.now });
+  const app = await buildApp({ db, now: () => clock.now, ...options });
 
   function addUser(role: Role, email = `${role}@uji.test`): number {
     return Number(db.prepare('INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 0)')

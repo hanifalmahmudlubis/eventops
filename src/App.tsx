@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Component, Suspense, lazy, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { Home, PublicLayout, Register, TicketPage } from './pages/Public.tsx';
 import { SessionProvider, useSession } from './session.tsx';
@@ -17,6 +17,16 @@ const Vendors = lazy(() => import('./pages/Vendors.tsx'));
 const Simulation = lazy(() => import('./pages/Simulation.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
 
+/** Bagian halaman bisa gagal dimuat saat jaringan putus atau setelah versi baru dipasang. */
+class Recover extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <Empty title="Halaman gagal dimuat" action={<button className="btn primary" onClick={() => location.reload()}>Muat ulang</button>}>Periksa jaringan, lalu muat ulang. Scan yang belum terkirim tetap tersimpan di perangkat ini.</Empty>;
+  }
+}
+
 function RequireLogin() {
   const { user, error, refresh } = useSession();
   const { pathname } = useLocation();
@@ -28,7 +38,7 @@ export function App() {
   return (
     <BrowserRouter>
       <Toasts>
-        <Suspense fallback={<Loading />}>
+        <Recover><Suspense fallback={<Loading />}>
           <Routes>
             <Route element={<PublicLayout />}>
               <Route index element={<Home />} />
@@ -54,7 +64,7 @@ export function App() {
               </Route>
             </Route>
           </Routes>
-        </Suspense>
+        </Suspense></Recover>
       </Toasts>
     </BrowserRouter>
   );

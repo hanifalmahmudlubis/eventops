@@ -13,8 +13,8 @@ npm run build       # versi produksi
 | Mesin deteksi | Tiap status dan penyebab, perkiraan antrean, prakiraan masuk, dampak tugas, acara kosong |
 | Simulasi | Jumlah peserta tetap utuh, saran petugas memenuhi batas tunggu |
 | Waktu | Konversi WIB, WITA, WIT tanpa bergantung pada zona waktu perangkat |
-| Autentikasi | Kata sandi, sesi, peran, origin asing, pembatas laju |
-| Tiket | Kuota terakhir, batas per email, tiket berbayar, CSV |
+| Autentikasi | Kata sandi, sesi, peran, origin asing, pembatas laju, alamat proxy palsu |
+| Tiket | Kuota terakhir, batas per email, tiket berbayar, ratusan peserta di satu jaringan, CSV |
 | Check-in | Scan ganda, tiket acara lain, kode dalam berbagai bentuk, pengiriman ulang |
 | Operasional | Hak ubah tugas, prasyarat melingkar, pindah petugas, insiden |
 

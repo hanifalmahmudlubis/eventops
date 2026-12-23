@@ -46,7 +46,7 @@ function Form({ initialStaff }: { initialStaff: number[] }) {
   return (
     <div className="stack">
       <h1>Simulasi antrean</h1>
-      <div className="control">
+      <div className="control sim">
         <section className="panel" aria-labelledby="judul-hasil">
           <header><h2 id="judul-hasil">Perkiraan</h2><Tag tone={fine ? 'clear' : 'dense'}>{fine ? 'Petugas cukup' : 'Perlu diatur lagi'}</Tag></header>
           <div className="pad stack">
@@ -54,20 +54,20 @@ function Form({ initialStaff }: { initialStaff: number[] }) {
             <QueueChart result={result} openMinutes={input.openMinutes} at={(m) => formatTime(event.startsAt - (input.openMinutes - m) * 60_000, event.utcOffset)} />
           </div>
           <div className="scroll"><table>
-            <thead><tr><th>Gate</th><th>Petugas</th><th>Porsi peserta</th><th>Antrean terpanjang</th><th>Tunggu terlama</th><th>Saran</th></tr></thead>
+            <thead><tr><th>Gate</th><th>Petugas</th><th>Porsi</th><th>Antrean</th><th>Tunggu terlama</th><th>Saran petugas</th></tr></thead>
             <tbody>{gates.map((g, i) => {
               const r = result.gates[i]!;
               return (
                 <tr key={g.id}>
-                  <td><strong>Gate {g.code}</strong><div className="muted small">{g.name}</div></td>
+                  <td><strong style={{ whiteSpace: 'nowrap' }}>Gate {g.code}</strong><div className="muted small">{g.name}</div></td>
                   <td><div className="row" style={{ flexWrap: 'nowrap' }}>
                     <button className="btn icon" aria-label={`Kurangi petugas Gate ${g.code}`} disabled={staff[i] === 0} onClick={() => setStaff((s) => s.map((n, x) => (x === i ? n - 1 : n)))}>−</button>
                     <strong className="num" style={{ minWidth: 20, textAlign: 'center' }}>{staff[i]}</strong>
                     <button className="btn icon" aria-label={`Tambah petugas Gate ${g.code}`} disabled={staff[i]! >= 60} onClick={() => setStaff((s) => s.map((n, x) => (x === i ? n + 1 : n)))}>+</button></div></td>
-                  <td><input type="number" min={0} style={{ width: 84 }} aria-label={`Porsi peserta Gate ${g.code}`} value={share[i]} onChange={(e) => setShare((s) => s.map((v, x) => (x === i ? e.target.value : v)))} /></td>
+                  <td><input type="number" min={0} style={{ width: 72 }} aria-label={`Porsi peserta Gate ${g.code}`} value={share[i]} onChange={(e) => setShare((s) => s.map((v, x) => (x === i ? e.target.value : v)))} /></td>
                   <td className="num">{num(r.maxQueue)} orang</td>
                   <td className="num"><div className="row" style={{ flexWrap: 'nowrap' }}><Tag tone={r.status}>{GATE_STATUS[r.status]}</Tag>{r.maxWait === null ? '' : `${Math.round(r.maxWait)} mnt`}</div></td>
-                  <td className="num">{advice[i]} petugas</td>
+                  <td className="num">{advice[i]}</td>
                 </tr>
               );
             })}</tbody>
@@ -80,7 +80,8 @@ function Form({ initialStaff }: { initialStaff: number[] }) {
             <Field label="Gate dibuka sebelum acara (menit)">{(p) => <input {...p} type="number" min={1} max={600} value={minutes} onChange={(e) => setMinutes(e.target.value)} />}</Field>
             <Field label="Pola kedatangan">{(p) => <select {...p} value={pattern} onChange={(e) => setPattern(e.target.value as ArrivalPattern)}>{Object.entries(PATTERN).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>}</Field>
             <div className="stack tight">
-              <p>{isBest ? `Susunan ini sudah memakai petugas paling sedikit agar tunggu di bawah ${WAIT_DENSE} menit.` : fine ? `Susunan ini cukup dengan ${totalStaff} petugas. Paling sedikit ${totalAdvice} petugas agar tunggu tetap di bawah ${WAIT_DENSE} menit.`
+              <p>{isBest ? `Susunan ini sudah memakai petugas paling sedikit agar tunggu di bawah ${WAIT_DENSE} menit.${result.lateCount > 0 ? ' Agar semua masuk sebelum acara mulai, buka gate lebih awal atau tambah petugas lagi.' : ''}` : fine ? `Susunan ini cukup dengan ${totalStaff} petugas. Paling sedikit ${totalAdvice} petugas agar tunggu tetap di bawah ${WAIT_DENSE} menit.`
+                : totalStaff >= totalAdvice ? `Jumlah petugas cukup, tetapi pembagiannya belum pas. Bagi ${totalAdvice} petugas menurut kolom Saran agar tunggu di bawah ${WAIT_DENSE} menit.`
                 : `Agar tunggu di bawah ${WAIT_DENSE} menit, perlu minimal ${totalAdvice} petugas. Sekarang ${totalStaff}.`}</p>
               {!isBest && <button className="btn primary" onClick={() => setStaff(advice)}>Coba susunan yang disarankan</button>}
               <p className="small muted">Simulasi tidak mengubah penempatan panitia. Peserta yang gagal scan dan rombongan besar tidak ikut dihitung.</p>

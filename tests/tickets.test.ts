@@ -62,3 +62,21 @@ test('CSV menetralkan rumus', async () => {
   expect(csv).toContain(`"'+62812"`);
   expect(csv).toContain('"PT ""A"", B"');
 });
+
+test('ratusan peserta di satu jaringan tetap bisa mendaftar dan membuka tiketnya', async () => {
+  await t.call(t.admin, 'PATCH', `/events/${e.id}/ticket-types/${e.free}`, { quota: 500 });
+  const statuses = new Set<number>();
+  let code = '';
+  for (let i = 0; i < 200; i++) {
+    const res = await t.register(e.slug, e.free, `p${i}@uji.test`);
+    statuses.add(res.status);
+    code = res.body.code ?? code;
+  }
+  for (let i = 0; i < 300; i++) statuses.add((await t.call(null, 'GET', `/public/tickets/${code}`)).status);
+  expect([...statuses]).toEqual([201, 200]);
+});
+test('menebak kode tiket dibatasi', async () => {
+  let last = 0;
+  for (let i = 0; i < 121; i++) last = (await t.call(null, 'GET', '/public/tickets/ZZZZZ-ZZZZZ')).status;
+  expect(last).toBe(429);
+});

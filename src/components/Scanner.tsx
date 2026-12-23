@@ -13,6 +13,8 @@ export function Scanner({ onCode }: { onCode: (code: string) => void }) {
   const latest = useRef(onCode);
   latest.current = onCode;
 
+  // Pembaca QR diambil lebih awal supaya kamera tetap bisa dipakai saat jaringan putus.
+  useEffect(() => { void import('jsqr').catch(() => {}); }, []);
   useEffect(() => {
     if (!on) return;
     let stream: MediaStream | undefined;

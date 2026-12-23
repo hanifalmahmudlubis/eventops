@@ -27,11 +27,11 @@
 
 Berkas: `shared/{types,thresholds,engine,simulate,time}.ts`, `tests/{engine,simulate,time}.test.ts`
 
-- [ ] `analyze(input: EngineInput): Analysis` menghasilkan `gates`, `bottlenecks`, `forecast`
-- [ ] `wouldCycle(deps, taskId, dependsOnId): boolean` dan `downstream(deps, taskId): Set<number>`
-- [ ] `simulate(input: SimInput): SimResult` dan `recommendStaff(input): number[]`
-- [ ] `toLocalInput(ms, offset)`, `fromLocalInput(text, offset)`, `formatTime(ms, offset)`
-- [ ] Uji tiap status, tiap penyebab, acara kosong, dan prasyarat melingkar
+- [x] `analyze(input: EngineInput): Analysis` menghasilkan `gates`, `bottlenecks`, `forecast`
+- [x] `wouldCycle(deps, taskId, dependsOnId): boolean` dan `downstream(deps, taskId): Set<number>`
+- [x] `simulate(input: SimInput): SimResult` dan `recommendStaff(input): number[]`
+- [x] `toLocalInput(ms, offset)`, `fromLocalInput(text, offset)`, `formatTime(ms, offset)`
+- [x] Uji tiap status, tiap penyebab, acara kosong, dan prasyarat melingkar
 
 Selesai bila semua aturan di dokumen deteksi punya uji yang lulus.
 
@@ -39,34 +39,34 @@ Selesai bila semua aturan di dokumen deteksi punya uji yang lulus.
 
 Berkas: `server/{db,auth,app,index}.ts`, `tests/auth.test.ts`
 
-- [ ] `openDb(path): Database` membuat skema dan menjalankan migrasi
-- [ ] `hashPassword`, `verifyPassword`, sesi, dan pembatas laju
-- [ ] `requireEvent(roles)` memeriksa peran dan keanggotaan acara
-- [ ] Uji login salah, akun nonaktif, peran tidak berhak, dan origin asing
+- [x] `openDb(path): Database` membuat skema dan menjalankan migrasi
+- [x] `hashPassword`, `verifyPassword`, sesi, dan pembatas laju
+- [x] `requireEvent(roles)` memeriksa peran dan keanggotaan acara
+- [x] Uji login salah, akun nonaktif, peran tidak berhak, dan origin asing
 
 ## Tahap 3: API
 
 Berkas: `server/routes/*.ts`, `server/live.ts`, `tests/{tickets,scan,ops}.test.ts`
 
-- [ ] Pendaftaran, kuota, dan halaman tiket
-- [ ] Scan, laporan antrean, dan pengiriman ulang
-- [ ] Panitia, pindah petugas, tugas, dan vendor
-- [ ] Siaran live dan riwayat insiden
-- [ ] Uji fokus tinjauan di atas
+- [x] Pendaftaran, kuota, dan halaman tiket
+- [x] Scan, laporan antrean, dan pengiriman ulang
+- [x] Panitia, pindah petugas, tugas, dan vendor
+- [x] Siaran live dan riwayat insiden
+- [x] Uji fokus tinjauan di atas
 
 ## Tahap 4: Antarmuka
 
 Berkas: `src/`
 
-- [ ] Token desain dan komponen dasar
-- [ ] Halaman publik: acara, pendaftaran, tiket
-- [ ] Ruang kendali dengan lajur gate
-- [ ] Check-in dengan kamera, ketik kode, dan antrean offline
-- [ ] Peserta, panitia, tugas, vendor, simulasi, pengaturan, akun
+- [x] Token desain dan komponen dasar
+- [x] Halaman publik: acara, pendaftaran, tiket
+- [x] Ruang kendali dengan lajur gate
+- [x] Check-in dengan kamera, ketik kode, dan antrean offline
+- [x] Peserta, panitia, tugas, vendor, simulasi, pengaturan, akun
 
 ## Tahap 5: Data contoh dan verifikasi
 
-- [ ] `npm run seed` dan `npm run demo:live`
-- [ ] Periksa di peramban pada lebar 375 dan 1440, terang dan gelap
-- [ ] Tinjauan kode, lalu perbaiki temuannya
-- [ ] Pemeriksaan otomatis di GitHub
+- [x] `npm run seed` dan `npm run demo:live`
+- [x] Periksa di peramban pada lebar 375 dan 1440, terang dan gelap
+- [x] Tinjauan kode, lalu perbaiki temuannya
+- [x] Pemeriksaan otomatis di GitHub
