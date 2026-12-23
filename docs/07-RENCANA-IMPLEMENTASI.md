@@ -41,7 +41,7 @@ Berkas: `server/{db,auth,app,index}.ts`, `tests/auth.test.ts`
 
 - [x] `openDb(path): Database` membuat skema dan menjalankan migrasi
 - [x] `hashPassword`, `verifyPassword`, sesi, dan pembatas laju
-- [x] `requireEvent(roles)` memeriksa peran dan keanggotaan acara
+- [x] `auth.event(req, eventId, ...roles)` memeriksa peran dan keanggotaan acara
 - [x] Uji login salah, akun nonaktif, peran tidak berhak, dan origin asing
 
 ## Tahap 3: API
@@ -67,6 +67,6 @@ Berkas: `src/`
 ## Tahap 5: Data contoh dan verifikasi
 
 - [x] `npm run seed` dan `npm run demo:live`
-- [x] Periksa di peramban pada lebar 375 dan 1440, terang dan gelap
+- [x] Periksa di peramban pada lebar 375 sampai 1280, terang dan gelap
 - [x] Tinjauan kode, lalu perbaiki temuannya
 - [x] Pemeriksaan otomatis di GitHub
