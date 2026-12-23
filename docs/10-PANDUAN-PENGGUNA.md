@@ -10,9 +10,9 @@
 
 ## Koordinator: hari acara
 
-Buka **Ruang kendali**. Baca dari kanan: daftar bottleneck sudah diurutkan dari yang paling mendesak, lengkap dengan penyebab dan sarannya. Bila ada tombol **Pindahkan petugas**, satu ketukan langsung mengubah penempatannya; beri tahu orangnya lewat HT.
+Buka **Ruang kendali**. Mulai dari daftar **Perlu ditangani**. Isinya sudah diurutkan dari yang paling mendesak, lengkap dengan penyebab dan sarannya. Bila ada tombol **Pindahkan … petugas**, satu ketukan langsung mengubah penempatannya; beri tahu orangnya lewat HT.
 
-Label keyakinan *rendah* berarti gate itu belum melaporkan antrean. Minta petugas menghitungnya.
+*Antrean belum dihitung* berarti gate itu belum melaporkan antrean dalam 10 menit terakhir. Minta petugas menghitungnya.
 
 ## Petugas gate
 

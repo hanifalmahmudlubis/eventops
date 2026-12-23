@@ -4,7 +4,7 @@ Mesin ada di `shared/engine.ts`. Semua angka di bawah menjadi konstanta di `shar
 
 ## Gate
 
-**Laju** = scan diterima dalam 5 menit terakhir ÷ lama jendela. Jendela dipendekkan (minimal 1 menit) bila gate baru dibuka.
+**Laju** = scan diterima dalam 5 menit terakhir ÷ lama jendela. Jendela dipendekkan (minimal 1 menit) bila gate baru dibuka. Bila jumlah petugas baru berubah, laju dihitung sejak perubahan itu; sebelum ada 3 scan, waktu tunggu memakai kapasitas.
 
 **Kapasitas** = petugas bertugas × laju normal per petugas. Bawaan 6 orang per menit, yaitu 10 detik per orang.
 
@@ -22,7 +22,7 @@ Hasilnya tidak pernah negatif dan tidak melebihi sisa peserta.
 |---|---|
 | Macet | Antrean ada ≥ 3 menit tanpa scan diterima, atau ada antrean tanpa petugas, atau tunggu ≥ 20 menit |
 | Padat | Tunggu ≥ 10 menit |
-| Ramai | Tunggu ≥ 5 menit, atau laju ≥ 85% kapasitas |
+| Ramai | Tunggu ≥ 5 menit, atau laju ≥ 85% kapasitas saat antrean belum dilaporkan |
 | Lancar | Selain itu |
 | Tutup | Gate ditutup |
 
@@ -35,7 +35,7 @@ Diperiksa berurutan; yang pertama cocok dipakai:
 1. **Tanpa petugas** → tugaskan petugas.
 2. **Berhenti** (ada antrean, tidak ada scan) → periksa perangkat dan jaringan.
 3. **Banyak penolakan** (≥ 20% dari minimal 8 scan dalam 10 menit) → buka meja bantuan, disertai alasan terbanyak.
-4. **Layanan lambat** (laju < 60% kapasitas saat ada antrean) → bantu petugas atau ganti perangkat.
+4. **Layanan lambat** (laju < 60% kapasitas saat ada antrean) → bantu petugas atau ganti perangkat. Dalam 3 menit setelah jumlah petugas berubah, sarannya menunggu dulu.
 5. **Kurang petugas** → pindahkan petugas dari gate lain.
 
 Petugas yang dibutuhkan = `⌈(kedatangan + antrean ÷ 10) ÷ laju per petugas⌉`, yaitu cukup untuk menghabiskan antrean dalam 10 menit. Gate penyumbang harus berstatus lancar, punya minimal 2 petugas, dan bebannya tetap ≤ 70% setelah disumbang. Bila tidak ada, sarannya mengarahkan peserta ke gate dengan waktu tunggu terpendek.
@@ -44,7 +44,7 @@ Petugas yang dibutuhkan = `⌈(kedatangan + antrean ÷ 10) ÷ laju per petugas�
 
 **Prakiraan masuk.** Sisa peserta = tiket aktif × tingkat hadir (bawaan 85%) − yang sudah masuk. Bila kapasitas semua gate tidak cukup sampai acara mulai, muncul peringatan berisi jumlah orang yang masih di luar. Berlaku mulai 3 jam sebelum acara, untuk kekurangan minimal 10 orang dan 2% peserta.
 
-**Tugas.** Tugas lewat tenggat atau berstatus *terhambat* masuk daftar. Dampaknya adalah jumlah tugas yang menunggunya, langsung maupun tidak langsung. Dampak ≥ 3 dianggap kritis.
+**Tugas.** Tugas lewat tenggat atau berstatus *terhambat* masuk daftar. Dampaknya adalah jumlah tugas yang menunggunya, langsung maupun tidak langsung. Dampak ≥ 3 dianggap kritis. Tugas yang terlambat karena prasyaratnya juga bermasalah tidak ditampilkan; hanya akar masalahnya.
 
 **Vendor.** Vendor yang belum tiba setelah jadwalnya masuk daftar, beserta jumlah tugas yang tertahan. Terlambat ≥ 30 menit atau menahan ≥ 3 tugas dianggap kritis.
 
